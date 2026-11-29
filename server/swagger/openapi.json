@@ -1,0 +1,867 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Nexo · API de seguimiento contractual",
+    "version": "0.2.0",
+    "description": "Contrato HTTP de la sesión y del recorrido de proveedores y contratos de la Actividad 4."
+  },
+  "servers": [
+    {
+      "url": "/api"
+    }
+  ],
+  "security": [
+    {
+      "SesionCookie": []
+    }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": [
+          "Servicio"
+        ],
+        "summary": "Verificar la disponibilidad de la API",
+        "responses": {
+          "200": {
+            "description": "Solicitud procesada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    },
+    "/login": {
+      "post": {
+        "tags": [
+          "Sesión"
+        ],
+        "summary": "Iniciar sesión y obtener el token CSRF",
+        "responses": {
+          "200": {
+            "description": "Solicitud procesada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Sesion"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos inválidos o regla de negocio incumplida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesión ausente, expirada o credenciales inválidas.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Demasiados intentos de inicio de sesión.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InicioSesion"
+              },
+              "example": {
+                "email": "admin@nexo.demo",
+                "password": "NexoDemo2026!"
+              }
+            }
+          }
+        },
+        "description": "El servidor establece la cookie de sesión. En Swagger UI, ejecuta primero esta operación y copia el campo csrf para las escrituras."
+      }
+    },
+    "/me": {
+      "get": {
+        "tags": [
+          "Sesión"
+        ],
+        "summary": "Consultar la sesión activa y su token",
+        "responses": {
+          "200": {
+            "description": "Solicitud procesada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Sesion"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesión ausente, expirada o credenciales inválidas.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/logout": {
+      "post": {
+        "tags": [
+          "Sesión"
+        ],
+        "summary": "Cerrar la sesión activa",
+        "responses": {
+          "200": {
+            "description": "Solicitud procesada."
+          },
+          "401": {
+            "description": "Sesión ausente, expirada o credenciales inválidas.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Token CSRF inválido o permisos insuficientes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Copia el valor csrf devuelto por el inicio de sesión o GET /me."
+          }
+        ]
+      }
+    },
+    "/data": {
+      "get": {
+        "tags": [
+          "Seguimiento contractual"
+        ],
+        "summary": "Consultar contratos y proveedores del espacio de trabajo",
+        "responses": {
+          "200": {
+            "description": "Solicitud procesada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Datos"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesión ausente, expirada o credenciales inválidas.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "description": "La respuesta también incluye alertas, documentos y otros conjuntos de datos del prototipo."
+      }
+    },
+    "/records/{table}": {
+      "post": {
+        "tags": [
+          "Seguimiento contractual"
+        ],
+        "summary": "Registrar un contrato o un proveedor",
+        "responses": {
+          "201": {
+            "description": "Registro creado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ContratoRegistrado"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ProveedorRegistrado"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos inválidos o regla de negocio incumplida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesión ausente, expirada o credenciales inválidas.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Token CSRF inválido o permisos insuficientes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "El recurso solicitado no existe.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "NIT o código de contrato duplicado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "table",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "contracts",
+                "suppliers"
+              ]
+            },
+            "description": "Selecciona contracts o suppliers para los ejemplos de esta actividad."
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Copia el valor csrf devuelto por el inicio de sesión o GET /me."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/NuevoContrato"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Proveedor"
+                  }
+                ]
+              },
+              "example": {
+                "code": "CT-DEMO-001",
+                "title": "Mantenimiento preventivo",
+                "area": "Operaciones",
+                "owner": "Gestor de prueba",
+                "value": 4500000,
+                "supplier_id": "11111111-1111-4111-8111-111111111111",
+                "start_date": "2026-12-01",
+                "end_date": "2027-02-28",
+                "status": "Vigente"
+              }
+            }
+          }
+        },
+        "description": "Para registrar un contrato, usa el ID real de un proveedor devuelto por GET /data. Los esquemas documentan contracts y suppliers."
+      }
+    },
+    "/records/{table}/{id}": {
+      "put": {
+        "tags": [
+          "Seguimiento contractual"
+        ],
+        "summary": "Actualizar un contrato o un proveedor",
+        "responses": {
+          "200": {
+            "description": "Solicitud procesada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ContratoRegistrado"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ProveedorRegistrado"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos inválidos o regla de negocio incumplida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesión ausente, expirada o credenciales inválidas.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Token CSRF inválido o permisos insuficientes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "El recurso solicitado no existe.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "NIT o código de contrato duplicado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "table",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "contracts",
+                "suppliers"
+              ]
+            },
+            "description": "Selecciona contracts o suppliers para los ejemplos de esta actividad."
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Identificador UUID del registro."
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Copia el valor csrf devuelto por el inicio de sesión o GET /me."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/NuevoContrato"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Proveedor"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "description": "Para cambiar la fecha final del contrato, usa el recurso /contracts/{id}/modifications."
+      }
+    },
+    "/contracts/{id}/modifications": {
+      "post": {
+        "tags": [
+          "Seguimiento contractual"
+        ],
+        "summary": "Registrar una modificación de la fecha final",
+        "responses": {
+          "201": {
+            "description": "Modificación registrada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModificacionRegistrada"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos inválidos o regla de negocio incumplida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesión ausente, expirada o credenciales inválidas.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Token CSRF inválido o permisos insuficientes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "El recurso solicitado no existe.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Identificador UUID del registro."
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Copia el valor csrf devuelto por el inicio de sesión o GET /me."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Modificacion"
+              },
+              "example": {
+                "new_date": "2027-03-31",
+                "reason": "Prórroga aprobada",
+                "evidence": "Acta de prueba 01"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "SesionCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "nexo_session",
+        "description": "Swagger UI usa la cookie del navegador, establecida automáticamente al ejecutar POST /login."
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "string"
+          }
+        }
+      },
+      "Usuario": {
+        "type": "object",
+        "required": [
+          "id",
+          "email",
+          "name",
+          "role"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "name": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "admin",
+              "gestor",
+              "consulta"
+            ]
+          }
+        }
+      },
+      "Sesion": {
+        "type": "object",
+        "required": [
+          "user",
+          "csrf"
+        ],
+        "properties": {
+          "user": {
+            "$ref": "#/components/schemas/Usuario"
+          },
+          "csrf": {
+            "type": "string"
+          }
+        }
+      },
+      "InicioSesion": {
+        "type": "object",
+        "required": [
+          "email",
+          "password"
+        ],
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "password": {
+            "type": "string",
+            "format": "password"
+          }
+        }
+      },
+      "Datos": {
+        "type": "object",
+        "required": [
+          "suppliers",
+          "contracts"
+        ],
+        "properties": {
+          "suppliers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProveedorRegistrado"
+            }
+          },
+          "contracts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ContratoRegistrado"
+            }
+          }
+        }
+      },
+      "Proveedor": {
+        "type": "object",
+        "required": [
+          "nit",
+          "name",
+          "service",
+          "status"
+        ],
+        "properties": {
+          "nit": {
+            "type": "string",
+            "example": "901234567-8"
+          },
+          "name": {
+            "type": "string",
+            "example": "Servicios de prueba"
+          },
+          "service": {
+            "type": "string",
+            "example": "Mantenimiento preventivo"
+          },
+          "contact": {
+            "type": "string",
+            "nullable": true
+          },
+          "email": {
+            "type": "string",
+            "example": "compras@example.com"
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "Activo",
+              "Inactivo",
+              "En revisión",
+              "Bloqueado"
+            ]
+          }
+        }
+      },
+      "ProveedorRegistrado": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Proveedor"
+          },
+          {
+            "type": "object",
+            "required": [
+              "id"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              }
+            }
+          }
+        ]
+      },
+      "NuevoContrato": {
+        "type": "object",
+        "required": [
+          "code",
+          "supplier_id",
+          "title",
+          "area",
+          "owner",
+          "value",
+          "start_date",
+          "end_date",
+          "status"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "example": "CT-DEMO-001"
+          },
+          "supplier_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string",
+            "example": "Mantenimiento preventivo"
+          },
+          "area": {
+            "type": "string",
+            "example": "Operaciones"
+          },
+          "owner": {
+            "type": "string",
+            "example": "Gestor de prueba"
+          },
+          "value": {
+            "type": "number",
+            "minimum": 0,
+            "example": 4500000
+          },
+          "start_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "end_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "Borrador",
+              "Vigente",
+              "En renovación",
+              "Finalizado",
+              "Cancelado"
+            ]
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "ContratoRegistrado": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/NuevoContrato"
+          },
+          {
+            "type": "object",
+            "required": [
+              "id"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              }
+            }
+          }
+        ]
+      },
+      "Modificacion": {
+        "type": "object",
+        "required": [
+          "new_date",
+          "reason",
+          "evidence"
+        ],
+        "properties": {
+          "new_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "evidence": {
+            "type": "string"
+          }
+        }
+      },
+      "ModificacionRegistrada": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Modificacion"
+          },
+          {
+            "type": "object",
+            "required": [
+              "id",
+              "contract_id",
+              "previous_date"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "contract_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "previous_date": {
+                "type": "string",
+                "format": "date"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}
