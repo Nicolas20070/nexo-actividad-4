@@ -1,0 +1,77 @@
+Nexo | Proyecto de Software | Entrega individual de la actividad 6
+11 de diciembre de 2026. Código local contrastado con la revisión 712c9a6.
+v24.24.0
+11.21.3
+
+> nexo-contractual@0.2.0 test
+> node --test tests/*.test.mjs
+
+▶ Flujo API con permisos, persistencia, documentos, evaluación y restauración
+  ✔ Swagger UI y OpenAPI publican el recorrido contractual (7.599937ms)
+  ✔ Dataset inicial: 10 proveedores, 20 contratos y 30 PDFs (0.173531ms)
+  ✔ Sin sesión no hay datos ni acceso directo a PDF (3.031998ms)
+  ✔ Consulta no puede editar por acceso directo a la API (3.694888ms)
+  ✔ Las mutaciones exigen token de formulario (1.512079ms)
+  ✔ NIT normalizado y código duplicado son rechazados (6.548117ms)
+  ✔ Recorrido completo de registro a compromiso cumplido (28.611842ms)
+  ✔ Fechas inválidas y renovación sin prórroga no extienden fecha (3.68985ms)
+  ✔ Prórroga conserva valor anterior y recalcula alertas (6.345787ms)
+  ✔ PDF se descarga autenticado y nueva revisión conserva anterior (9.202061ms)
+  ✔ Un archivo con extensión PDF y contenido ajeno es rechazado (2.556292ms)
+  ✔ Evaluación 82/100; plantilla inválida rechazada; histórico inmutable (4.957866ms)
+  ✔ Compromiso no se cierra sin evidencia (1.744679ms)
+  ✔ Configuración conserva versiones históricas de pesos (3.631382ms)
+  ✔ Respaldo conserva archivos y se restaura de forma verificable (31.050727ms)
+  ✔ CSV exporta el conjunto de contratos y auditoría conserva el cambio (8.108894ms)
+✔ Flujo API con permisos, persistencia, documentos, evaluación y restauración (962.322924ms)
+✔ Vigencias: límites -1, 0, 1, 30, 31, 60 y 61 días (1.810448ms)
+✔ La cuenta de días atraviesa el año bisiesto sin usar horas locales (0.153752ms)
+✔ Evaluación de referencia produce exactamente 82/100 (0.228395ms)
+✔ Rechaza pesos incompletos y notas fuera de escala (0.394925ms)
+✔ El NIT conserva equivalencia al cambiar puntos y separadores (0.131408ms)
+✔ Alertas no duplican eventos y excluyen un RUT sin vencimiento (0.396828ms)
+✔ Revisión interna no se confunde con caducidad del documento (0.104227ms)
+✔ Compromisos cumplidos no producen una alerta pendiente (0.099981ms)
+✔ CSV protege celdas que una hoja de cálculo podría evaluar (0.326372ms)
+✔ La evaluación conserva los valores con los que se construyó (0.724101ms)
+✔ El modelo rechaza pesos o notas no finitos y criterios ausentes (0.247132ms)
+✔ Una fecha ausente conserva un estado distinto de una fecha vencida (0.388676ms)
+▶ Esquema PostgreSQL y aislamiento de roles en un motor embebido
+  ✔ La migración crea 12 tablas de dominio con RLS (7.875787ms)
+  ✔ La función de evaluación valida pesos y devuelve 82 (6.833587ms)
+  ✔ RLS solo expone proveedores de la organización del usuario (2.776383ms)
+  ✔ Consulta no puede insertar proveedores por SQL ni cambiar su rol (2.486176ms)
+✔ Esquema PostgreSQL y aislamiento de roles en un motor embebido (1500.13902ms)
+ℹ tests 34
+ℹ suites 0
+ℹ pass 34
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1634.128521
+
+> nexo-contractual@0.2.0 build
+> tsc -b && vite build
+
+vite v8.3.5 building client environment for production...
+transforming...
+✓ 2171 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.54 kB │ gzip:   0.36 kB
+dist/assets/index-dMScKdnt.css   33.68 kB │ gzip:   8.56 kB
+dist/assets/index-C8t-cBV1.js   414.68 kB │ gzip: 131.53 kB
+
+✓ built in 352ms
+Nexo disponible en http://127.0.0.1:43571
+INTERFAZ proveedor creado Mantenimiento Horizonte Demo
+INTERFAZ contrato y expediente directo verificados
+INTERFAZ PDF cargado y visible
+INTERFAZ prórroga e historial comprobados
+INTERFAZ evaluación 82/100 y compromiso vinculado
+INTERFAZ compromiso visible en alertas
+INTERFAZ Swagger visible
+INTERFAZ rol de consulta sin acción de escritura
+Nexo disponible en http://127.0.0.1:43571
+PERSISTENCIA contrato disponible tras reiniciar servidor
