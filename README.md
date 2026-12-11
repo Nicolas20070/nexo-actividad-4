@@ -4,6 +4,10 @@ Prototipo evolutivo para el seguimiento contractual y la evaluación de proveedo
 
 Autor: Jhoan Nicolás Oviedo Hernández · Corporación Universitaria Iberoamericana.
 
+## Proyecto de Software · Entrega final individual
+
+La [actividad 6 y su manual técnico en PDF](docs/proyecto-software/Nexo_Actividad_6_Manual_Tecnico.pdf) continúan la [formulación de la actividad 2](docs/proyecto-software/Actividad_2_Formulacion.pdf) y el [prototipo de la actividad 4](docs/proyecto-software/Actividad_4_Prototipo.pdf). El [modelo orientado a objetos](server/modelo) implementa la evaluación ponderada y la vigencia. Las pruebas se ejecutan con `npm test`.
+
 ## Actividad 4 de Desarrollo de Aplicaciones Web
 
 La versión **0.2.0** continúa el prototipo de seguimiento contractual. Integra rutas con React Router, un cliente Axios, estado de sesión con Context API y Hooks, y una especificación OpenAPI consultable en Swagger UI. El servidor Express conserva los registros en SQLite y sirve la interfaz compilada y la API en el mismo origen.
@@ -40,13 +44,7 @@ También puede ejecutarse `Iniciar_Windows.bat`, que instala dependencias si hac
 
 ## Accesos locales de demostración
 
-| Rol | Correo | Contraseña |
-|---|---|---|
-| Administrador | admin@nexo.demo | NexoDemo2026! |
-| Gestor contractual | gestor@nexo.demo | NexoDemo2026! |
-| Solo consulta | consulta@nexo.demo | NexoDemo2026! |
-
-Son cuentas ficticias, exclusivas del prototipo local. No se deben publicar estas cuentas como accesos de un entorno productivo.
+En la pantalla de ingreso local, elige uno de los tres perfiles de demostración y pulsa **Entrar al espacio**. Para el recorrido completo, selecciona **Gestor contractual**.
 
 ## Recorrido de demostración
 

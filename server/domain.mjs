@@ -1,21 +1,20 @@
+import { EvaluacionPonderada } from './modelo/evaluacion-ponderada.mjs';
+import { Vencimiento } from './modelo/vencimiento.mjs';
+
 export const today = () => new Intl.DateTimeFormat('en-CA',{timeZone:'America/Bogota',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 export const datePlus = (days, base=today()) => new Date(Date.parse(base+'T12:00:00Z')+days*86400000).toISOString().slice(0,10);
-export const daysLeft = (date, base=today()) => date ? Math.round((Date.parse(date+'T12:00:00Z')-Date.parse(base+'T12:00:00Z'))/86400000) : null;
-export function validity(date, base=today(), threshold=60) {
-  const d=daysLeft(date,base);
-  if(d===null) return {label:'Sin vencimiento',tone:'neutral',days:null};
-  if(d<0) return {label:'Vencido',tone:'danger',days:d};
-  if(d===0) return {label:'Vence hoy',tone:'danger',days:d};
-  if(d<=30) return {label:'Próximo a vencer',tone:'warning',days:d};
-  if(d<=threshold) return {label:'Próximo a vencer',tone:'info',days:d};
-  return {label:'Vigente',tone:'success',days:d};
+export function daysLeft(date, base = today()) {
+  return new Vencimiento(date, base).dias;
 }
-export function scoreEvaluation(weights,notes){
-  if(!Array.isArray(weights)||!Array.isArray(notes)||weights.length!==5||notes.length!==5) throw new Error('La evaluación requiere cinco criterios.');
-  if(weights.some(w=>typeof w!=='number'||w<0||w>100)||Math.abs(weights.reduce((s,v)=>s+v,0)-100)>.0001) throw new Error('Las ponderaciones deben sumar 100 %.');
-  if(notes.some(n=>typeof n!=='number'||n<1||n>5)) throw new Error('Las notas deben estar entre 1 y 5.');
-  return Math.round(weights.reduce((s,w,i)=>s+w*notes[i],0)/5*100)/100;
+
+export function validity(date, base = today(), threshold = 60) {
+  return new Vencimiento(date, base).clasificar(threshold);
 }
+
+export function scoreEvaluation(weights, notes) {
+  return new EvaluacionPonderada(weights, notes).puntaje;
+}
+
 export const normalizeNit = nit => String(nit).replace(/[.\s-]/g,'').toUpperCase();
 export function buildAlerts(data,base=today()){
   const alerts=[];
